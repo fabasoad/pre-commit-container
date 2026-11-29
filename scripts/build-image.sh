@@ -29,6 +29,7 @@ case "$(uname -m)" in
 esac
 
 ${cmd} build \
+  --dns 1.1.1.1 \
   --tag "pre-commit-container:$(date +%s)" \
   --tag "pre-commit-container:latest" \
   --build-arg "ACTIONLINT_VERSION=${actionlint_version}" \
