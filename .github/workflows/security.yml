@@ -81,6 +81,8 @@ jobs:
   sast:
     name: SAST
     needs: [build-image]
+    # build-image is skipped for non-image scans; without this SAST is skipped too
+    if: ${{ !cancelled() && needs.build-image.result != 'failure' }}
     uses: fabasoad/reusable-workflows/.github/workflows/wf-security-sast.yml@main
     permissions:
       contents: read

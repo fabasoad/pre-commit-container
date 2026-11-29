@@ -77,21 +77,31 @@ jobs:
           fetch-depth: 0
           persist-credentials: "false"
       - name: Get changelog
-        id: changelog
-        uses: simbo/changes-since-last-release-action@45883b23a1c40599d6967b447b919a5663aaf23d # v1.0.1
+        env:
+          CURRENT_TAG: ${{ github.ref_name }}
+        run: |
+          PREV_TAG="$(git describe --tags --abbrev=0 "${CURRENT_TAG}^" 2>/dev/null || true)"
+          if [ -n "${PREV_TAG}" ]; then
+            RANGE="${PREV_TAG}..${CURRENT_TAG}"
+          else
+            RANGE="${CURRENT_TAG}"
+          fi
+          {
+            echo "# Changelog"
+            echo
+            git log "${RANGE}" --no-merges --pretty=format:'- %s (%h)'
+            echo
+            echo
+            echo "---"
+            echo
+            echo "[ghcr.io/${GITHUB_REPOSITORY}:${CURRENT_TAG}](https://github.com/${GITHUB_REPOSITORY}/pkgs/container/pre-commit-container)"
+          } > "${RUNNER_TEMP}/release-notes.md"
       - name: Create release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           tag_name: ${{ github.ref }}
           name: ${{ github.ref_name }}
           token: ${{ secrets.GITHUB_TOKEN }}
-          body: |
-            # Changelog
-
-            ${{ steps.changelog.outputs.log }}
-
-            ---
-
-            [ghcr.io/fabasoad/pre-commit-container:${{ github.ref_name }}](https://github.com/fabasoad/pre-commit-container/pkgs/container/pre-commit-container)
+          body_path: ${{ runner.temp }}/release-notes.md
           draft: false
           prerelease: false
