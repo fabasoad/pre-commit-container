@@ -1,6 +1,6 @@
 actionlint 1.7.12
-golang 1.27.4
-hadolint 2.15.1
+golang 1.27.5
+hadolint 2.20.0
 npm 12.2.3
-terraform 1.17.2
+terraform 1.17.3
 tflint 0.66.0

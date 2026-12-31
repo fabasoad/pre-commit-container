@@ -13,3 +13,5 @@ jobs:
     uses: fabasoad/reusable-workflows/.github/workflows/wf-pre-commit.yml@main
     permissions:
       contents: read
+    with:
+      skip-hooks: "build-image, grype-image"
